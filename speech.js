@@ -29,13 +29,13 @@ async function engine(){
  const model=await ort.InferenceSession.create('./audio/speech.onnx',{executionProviders:['wasm']})
  return {ort,model}
 }
-export async function speak(text){
+export async function speak(text,onDone){
  stopVoice()
  const token=version,key=normalize(text)
  if(!key)return info('Эхлээд бичвэрээ оруулна уу.')
  const speed=Number(el('speed').value)
  el('stopVoice').hidden=false;el('say').disabled=true;el('listen').disabled=true
- const done=()=>{if(token===version){source=null;finish();info('Уншиж дууслаа.')}}
+ const done=()=>{if(token===version){source=null;finish();info('Уншиж дууслаа.');onDone?.()}}
  try{
   const Audio=window.AudioContext||window.webkitAudioContext
   if(Audio){ctx??=new Audio();await ctx.resume()}

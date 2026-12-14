@@ -1,3 +1,31 @@
+const endpoint='https://dohio-ai-anatylics.natsag0119.workers.dev/' // Cloudflare Worker URL
+const opened=Date.now()
+let sid='',share=false,queue=Promise.resolve()
+function logAction(kind,data={}){
+ if(!sid)return
+ const id=sid,body=JSON.stringify({id,kind,at:Date.now(),...data})
+ queue=queue.then(async()=>{
+  if(sid!==id)return
+  const r=await fetch(endpoint,{method:'POST',body,credentials:'omit',signal:AbortSignal.timeout(15000)})
+  if(!r.ok)throw Error()
+ }).catch(()=>{if(sid===id)document.querySelector('#syncMsg').textContent='Зарим мөр илгээгдсэнгүй.'})
+}
+if(endpoint){
+ const panel=document.querySelector('#consent')
+ panel.hidden=false
+ panel.querySelector('button').onclick=function(){
+  sid=sid?'':crypto.randomUUID()
+  share=!!sid&&panel.querySelector('#shareText').checked
+  panel.querySelector('fieldset').disabled=!!sid
+  this.textContent=sid?'Бүртгэлийг зогсоох':'Зөвшөөрч эхлэх'
+  document.querySelector('#syncMsg').textContent=sid?'Бүртгэл асаалттай':'Бүртгэл унтраалттай'
+  if(sid)logAction('visit',{alias:panel.querySelector('#alias').value,at:opened})
+ }
+}
+function readAloud(text){
+ const permitted=share&&sid
+ speak(text,()=>{if(permitted&&sid===permitted)logAction('read',{text:text.slice(0,100)})})
+}
 import {speak,stopVoice} from './speech.js'
 import {predict,Gate} from './model.js'
 import {suggest} from './words.js'
@@ -21,8 +49,8 @@ id('space').onclick=()=>{if(out.value&&!/\s$/.test(out.value))edit(out.value+' '
 id('clear').onclick=()=>edit('')
 id('del').onclick=()=>edit(out.value.slice(0,-1))
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);note('Хууллаа.')}catch{out.select();note('Бичвэрийг сонголоо. Гараар хуулна уу.')}}
-id('say').onclick=()=>speak(out.value)
-id('listen').onclick=()=>speak(chosen)
+id('say').onclick=()=>readAloud(out.value)
+id('listen').onclick=()=>readAloud(chosen)
 id('stopVoice').onclick=stopVoice
 window.addEventListener('pagehide',stopVoice)
 function draw(p,ctx=canvas.getContext('2d')){
@@ -157,7 +185,10 @@ function tick(){
  const result=gate.step(now,hit,Number(id('hold').value),limit,page!=='write'||id('strict').checked)
  bar.value=gate.progress
  if(page==='quiz'&&word&&pos===word.length)status('Дасгал дууслаа')
- else if(result.letter)accept(result.letter)
+ else if(result.letter){
+ logAction(page,{letter:result.letter,score:hit?.label===result.letter?hit.score:null,goal:page==='quiz'?goal:page==='learn'?chosen:''})
+ accept(result.letter)
+ }
  else if(page==='learn'&&gate.lock)status(gate.lock===chosen?'✓ Зөв · '+chosen:'Гараа түр буулгана уу')
  else status(result)
  }
