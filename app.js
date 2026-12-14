@@ -10,17 +10,39 @@ function logAction(kind,data={}){
   if(!r.ok)throw Error()
  }).catch(()=>{if(sid===id)document.querySelector('#syncMsg').textContent='Зарим мөр илгээгдсэнгүй.'})
 }
-if(endpoint){
- const panel=document.querySelector('#consent')
- panel.hidden=false
- panel.querySelector('button').onclick=function(){
-  sid=sid?'':crypto.randomUUID()
-  share=!!sid&&panel.querySelector('#shareText').checked
-  panel.querySelector('fieldset').disabled=!!sid
-  this.textContent=sid?'Бүртгэлийг зогсоох':'Зөвшөөрч эхлэх'
-  document.querySelector('#syncMsg').textContent=sid?'Бүртгэл асаалттай':'Бүртгэл унтраалттай'
-  if(sid)logAction('visit',{alias:panel.querySelector('#alias').value,at:opened})
+{
+ const get=k=>document.getElementById(k)
+ const dialog=get('consent'), name=get('alias'), stats=get('saveStats'), text=get('shareText'), prefs=get('namePrefs')
+ function options(){
+  get('moreStats').hidden=!stats.checked
+  if(!stats.checked)text.checked=false
  }
+ function label(){
+  prefs.textContent=sid?'Бүртгэл зогсоох':name.value.trim()?'Нэр өөрчлөх':'Нэр оруулах'
+ }
+ function end(){
+  sid='';share=false;stats.checked=false;options();label()
+  get('syncMsg').textContent='Бүртгэл зогслоо. Өмнөх мөрүүд хадгалагдана.'
+ }
+ function showName(){
+  stats.checked=false;options();dialog.showModal();name.focus()
+ }
+ stats.onchange=options
+ prefs.onclick=()=>sid?end():showName()
+ get('skipName').onclick=()=>{name.value='';dialog.close();label()}
+ dialog.oncancel=()=>{name.value='';label()}
+ get('nameForm').onsubmit=e=>{
+  e.preventDefault()
+  if(!name.value.trim())return name.focus()
+  dialog.close()
+  get('syncMsg').textContent=''
+  if(stats.checked&&endpoint){
+   sid=crypto.randomUUID();share=text.checked
+   logAction('visit',{alias:name.value.trim(),at:opened})
+  }
+  label()
+ }
+ showName()
 }
 function readAloud(text){
  const permitted=share&&sid
