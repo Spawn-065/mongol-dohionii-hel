@@ -1,18 +1,41 @@
-<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Дохио • Монгол хурууны үсэг</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;width:min(1100px,92%);background:#f3f6fa;color:#15243a;font:16px Arial,sans-serif}
-header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #dce3ec}strong{font-size:23px}i{background:#103d41;color:#71f6ca;border-radius:12px;padding:7px 10px;font-style:normal}small,p,label{color:#52657a;line-height:1.5}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1px;margin:32px 0 6px}p{margin:0 0 22px}main{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}section,article{background:white;border:1px solid #dfe6ed;border-radius:22px;padding:22px;min-width:0}article{margin:18px 0 30px}section:first-child{background:#102438;color:white;display:flex;flex-direction:column;justify-content:space-between}canvas{width:100%;display:block;background:radial-gradient(#224753,transparent 72%),radial-gradient(#ffffff20 1px,transparent 1px) 0 0/20px 20px;border-radius:14px;margin:14px 0}button,select{border:0;border-radius:11px;padding:12px;background:#edf2f7;color:#1d3550;font:600 14px Arial;cursor:pointer}button:hover,button.active{background:#b3f5e1}button:disabled{opacity:.6}#camera{background:#70edc7;color:#103833;font-size:16px;padding:15px}#state{color:#92f4d6;font-size:14px}#letter{font-size:58px;color:#00745d;background:#dff9f1;padding:9px;width:92px;text-align:center;border-radius:16px}progress{accent-color:#00856b;width:100%;height:15px;margin:12px 0}textarea{width:100%;font:24px Arial;color:inherit;padding:14px;border:1px solid #d5dfe9;border-radius:14px;margin:10px 0;resize:vertical}#keys{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#keys button{width:43px;font-size:17px}#note{display:block;margin-top:12px}video{display:none}@media(max-width:760px){main{grid-template-columns:1fr}section,article{padding:15px}header{padding:18px 0}h1{margin-top:20px}}
-</style>
-<header><strong><i>Д</i> Дохио</strong><small>Монгол хурууны цагаан толгой · 35 үсэг</small></header>
-<h1>Дохиогоор бичье</h1><p>Нэг гараа камерт бүтнээр нь харуулж, үсэг бүрийг түр барина уу. Ижил үсэг давтахдаа гараа түр буулгаарай.</p>
-<main><section><div class="row"><b id="mode">Жишээ дүрс</b><span id="state" role="status">Ачаалж байна…</span></div>
-<video muted playsinline></video><canvas width="800" height="480"></canvas><button id="camera" disabled>Камер асаах</button></section>
-<section><div class="row"><b id="letter">–</b><div>Танигдсан үсэг<br><small id="score"></small></div><label>Хугацаа<br><select id="hold"><option value="700">0.7 сек</option><option selected value="1000">1 сек</option><option value="1500">1.5 сек</option><option value="2000">2 сек</option></select></label></div>
-<progress value="0" max="1"></progress>
-<div class="row"><b>Миний бичвэр</b><button id="copy">Хуулах</button></div>
-<textarea rows="4" placeholder="Энд үг бүтнэ…" aria-label="Миний бичвэр"></textarea>
-<div class="row"><button id="space">Зай авах</button><button id="del">⌫ Устгах</button><button id="clear">Цэвэрлэх</button><button id="say">Унших</button></div>
-<small id="note" role="status">Камерын дүрс таны төхөөрөмж дээр боловсруулагдана.</small></section></main>
-<article><b>Камергүй турших</b><br><small>Үсэг дарвал камер зогсож, загвар тухайн жишээг таньж бичвэрт нэмнэ. Зураг нь сургалтын өгөгдлөөс авсан гарын цэгүүдийг харуулна.</small><div id="keys"></div></article>
-<script type="module" src="./app.js"></script></html>
+<!doctype html>
+<html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дохио AI · Хурууны үсэг таних</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap row">
+<strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#18dabc"/><path d="M10 20v6m5-13v16m5-21v22m5-19v16m5-10v6" stroke="#0a2430" stroke-width="3" stroke-linecap="round"/></svg>Дохио <em>AI</em></strong>
+<nav><button data-page="home">Нүүр</button><button data-page="write" class="on">Хөрвүүлэгч</button><button data-page="learn">Суралцах</button><button data-page="quiz">Дасгал</button><button data-page="about">Төслийн тухай</button></nav>
+<button id="theme" aria-label="Өнгөний горим солих">☾ Шөнийн горим</button></div></header>
+<div class="wrap">
+<section id="home" hidden><h1>Гарын дохиогоор бичиж суръя</h1><p>Монгол хурууны цагаан толгойн 35 үсэгтэй танилцаж, нэг нэгээр нь үзүүлэн үг бүтээж болно.</p>
+<article><h2>Эхний үгээ бичих гурван алхам</h2><ol><li>Суралцах хэсгээс С, А, Й, Н үсгийн жишээг үзээрэй.</li><li>Хөрвүүлэгчийг нээгээд камераа асаана. Нэг гараа бүтнээр нь харуулна.</li><li>Үсэг бүрийг бичигдтэл хөдөлгөөнгүй бариад гараа түр буулгана. Ингээд САЙН гэж бичиж үзээрэй.</li></ol><button class="primary" data-page="write">Бичиж эхлэх →</button></article></section>
+<section id="workspace">
+<h1 id="title">Дохиогоор бичих</h1><p id="intro">Үсэг бүрийг бичигдтэл тогтвортой бариад гараа кадраас түр гаргаарай.</p>
+<main>
+<article class="viewer"><div class="row"><span id="mode">Гарын байрлал</span><span id="state" role="status">Ачаалж байна…</span></div>
+<div class="stage"><video muted playsinline hidden></video><canvas width="800" height="480" aria-label="Гарын цэгэн дүрслэл"></canvas></div>
+<button class="primary" id="camera" disabled>Камер асаах</button></article>
+<article class="panel">
+<div class="row"><div class="result"><b id="letter">–</b><div><small id="caption">Танигдсан үсэг</small><h2 id="score">—</h2></div></div>
+<button id="settings" aria-expanded="false">⚙ Тохиргоо</button></div>
+<progress value="0" max="1" aria-label="Үсэг баталгаажуулах явц"></progress>
+<div id="config" hidden>
+<label>Барих хугацаа <select id="hold"><option value="700">0.7 сек</option><option selected value="1000">1 сек</option><option value="1500">1.5 сек</option><option value="2000">2 сек</option></select></label>
+<label>Таних доод босго <select id="limit"><option value=".7">70%</option><option selected value=".85">85%</option><option value=".95">95%</option></select></label>
+<label><input type="checkbox" id="strict" checked> Үсэг бүрийн дараа гараа буулгах</label>
+<label><input type="checkbox" id="lines" checked> Гарын цэгүүдийг харуулах</label>
+<small>Босгыг өсгөвөл эргэлзээтэй дохиог алгасна. Ижил үсгийг давтахдаа гараа заавал буулгана.</small></div>
+<div id="editor">
+<div class="row"><h2>Бичвэр</h2><button id="copy">Хуулах</button></div>
+<textarea rows="3" aria-label="Бичвэр" placeholder="Танигдсан үсгүүд энд гарна."></textarea>
+<div id="suggestions"></div>
+<div class="actions"><button id="space">Зай авах</button><button id="del">⌫ Устгах</button><button id="undo">Буцаах</button><button id="clear">Цэвэрлэх</button><button id="say">Унших</button></div>
+<small id="note" role="status"></small></div>
+<div id="practice" hidden><small>Энэ үсгийг үзүүлээрэй</small><div id="goal"></div><h2 id="feedback" role="status"></h2><p id="count"></p><button id="next">Алгасах →</button> <button id="hint">Жишээ харах</button></div>
+<div id="lesson" hidden><h2>Хурууны байрлалыг ажиглаарай</h2><p>Цэгүүд нь бугуй, хурууны үе болон үзүүрийг заана. Хоёр хэмжээст жишээнд хурууны гүн, хөдөлгөөн бүрэн харагдахгүй.</p><button id="try">Энэ үсгээр дасгал хийх →</button></div>
+</article></main>
+<article id="alphabet"><h2 id="keytitle">Камергүй турших</h2><p id="help">Үсэг сонгоход камер унтарч, загвар жишээ дохиог танин бичвэрт нэмнэ.</p><div id="keys"></div></article>
+</section>
+<section id="about" hidden><h1>Төслийн тухай</h1><article><h2>35 үсэг · Гарын 21 цэг</h2><p>MediaPipe гарын 21 цэгийг илрүүлнэ. Мэдрэлийн сүлжээ тэдгээрийн байрлалаас үсгийг таамаглана. Загварын оноо өндөр байсан ч таамаг буруу байж болно.</p><p>Энэ хэрэгсэл нэг гарын тогтвортой байрлалаар үсэг танина. Бүтэн үгийн дохио, нүүрний хувирал, дараалсан хөдөлгөөнийг орчуулахгүй. Үгийн санал нь цөөн үгтэй тольд тулгуурлана.</p><h2>Нууцлал</h2><p>Камерын дүрсийг таны браузер боловсруулна. Сайт дүрсийг хадгалахгүй. Камерын санг jsDelivr-ээс татна. Текст уншихад төхөөрөмжийн монгол дуу хоолой шаардлагатай.</p></article></section>
+<footer>Дохио AI &nbsp; / &nbsp; Монгол хурууны цагаан толгой · 35 үсэг</footer></div>
+<script type="module" src="app.js"></script></html>
