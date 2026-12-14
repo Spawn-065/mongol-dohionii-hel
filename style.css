@@ -25,3 +25,19 @@ textarea{margin:10px 0 0;border-radius:12px;border:1px solid var(--line);padding
 #keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px}#keys button{font-size:17px}
 #config{padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:14px}label{display:block;margin-bottom:10px}#goal{margin:12px 0;font-size:64px}li{margin:12px 0}
 @media(max-width:940px){nav{order:3;width:100%;gap:4px}nav button{padding:9px;font-size:13px}main{grid-template-columns:1fr}.stage{min-height:180px}article{padding:16px}h1{margin-top:18px}header{padding:12px 0}#letter{font-size:38px;width:60px;line-height:66px}.result{gap:3px}#settings{padding:8px}#score{font-size:15px}#keys{grid-template-columns:repeat(7,1fr);gap:4px}#keys button{padding:10px 2px}main{gap:12px}}
+.feature{background:linear-gradient(115deg,#0a2035,#104850);color:white;padding:clamp(22px,4vw,48px)}
+.feature h2{font-size:clamp(23px,3vw,34px)}.feature p{max-width:760px;color:#ddf8f3;margin:12px 0 22px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.cards em{display:block;font-weight:650;font-size:14px;margin-bottom:16px}.cards p,#missions p{margin-bottom:0}
+#missions{margin-bottom:16px}#choices,#trail{margin-top:12px}
+#trail{display:flex;gap:6px;flex-wrap:wrap}#trail:empty{display:none}
+#trail span,#selected{padding:4px 12px;border-radius:8px;font-weight:bold;font-size:20px;background:var(--bg);color:var(--soft)}
+#trail .done,#selected{background:#64eccd;color:#0b3033}#trail .current{outline:2px solid var(--accent);color:var(--accent)}
+#reference{order:-1}#reference button{background:#25465c;color:white;padding:12px 16px}
+#layout.learn{grid-template-columns:repeat(2,minmax(0,1fr))}
+.learn .panel{grid-column:1/-1}.learn .stage{min-height:0;aspect-ratio:5/3;flex:auto;width:100%}
+.learn canvas{max-height:100%;height:100%;position:absolute;inset:0}.learn .stage{position:relative}
+.learn .viewer .row:first-child{min-height:40px}
+.learn .viewer{padding:16px;gap:10px}
+#match{display:block;color:var(--accent);margin:0 0 8px}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.learn .viewer{padding:8px;gap:6px;border-radius:12px}.learn .stage{aspect-ratio:1/1}.learn .viewer .row:first-child{min-height:68px;align-content:center}.learn .viewer button,#reference button{font-size:12px;padding:10px 4px;flex:1}.learn .row{gap:3px}.learn #state{font-size:12px}.learn .viewer .row:first-child{font-size:14px}#layout.learn{gap:6px}.learn #mode{display:none}#reference .row:last-child{flex-wrap:nowrap}}

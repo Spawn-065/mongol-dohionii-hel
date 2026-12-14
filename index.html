@@ -8,13 +8,25 @@
 <button id="theme" aria-label="Өнгөний горим солих">☾ Шөнийн горим</button></div></header>
 <div class="wrap">
 <section id="home" hidden><h1>Гарын дохиогоор бичиж суръя</h1><p>Монгол хурууны цагаан толгойн 35 үсэгтэй танилцаж, нэг нэгээр нь үзүүлэн үг бүтээж болно.</p>
-<article><h2>Эхний үгээ бичих гурван алхам</h2><ol><li>Суралцах хэсгээс С, А, Й, Н үсгийн жишээг үзээрэй.</li><li>Хөрвүүлэгчийг нээгээд камераа асаана. Нэг гараа бүтнээр нь харуулна.</li><li>Үсэг бүрийг бичигдтэл хөдөлгөөнгүй бариад гараа түр буулгана. Ингээд САЙН гэж бичиж үзээрэй.</li></ol><button class="primary" data-page="write">Бичиж эхлэх →</button></article></section>
+<article class="feature"><h2>Дохионы хэлээр юу илэрхийлж болох вэ?</h2>
+<p>Дохионы хэлээр хүмүүс өдөр тутмын ярианаас эхлээд хичээлийн агуулга, онигоо, сэтгэл хөдлөлөө ч илэрхийлдэг. Гарын хэлбэр, хөдөлгөөн, байрлал, нүүрний хувирал, биеийн хөдөлгөөн хамтдаа утга илэрхийлнэ.</p>
+<button data-page="learn" class="primary">35 үсэгтэй танилцах →</button></article>
+<div class="cards">
+<article><em>01 / Танилцахдаа</em><h2>Нэрээ хэлэх</h2><p>Хэн нэгэнтэй анх танилцахдаа нэрээ үсэглэж үзүүлж болно. Жишээ нь, Номин нэрийг Н · О · М · И · Н гэж үзүүлнэ.</p></article>
+<article><em>02 / Хичээл дээр</em><h2>Шинэ үг сурах</h2><p>Багш, сурагчид дохионы хэлээр асуулт асууж, санаагаа тайлбарладаг. Шинэ нэр томьёоны бичлэгийг тодруулахдаа үсэглэж болно.</p></article>
+<article><em>03 / Зам асуухдаа</em><h2>Газрын нэр тодруулах</h2><p>Очих газрынхаа нэрийг тодорхой хэлэх хэрэг гарвал үсэглэж үзүүлээрэй. Жишээ нь, Ховд аймгийн нэрийг Х · О · В · Д гэж үзүүлнэ.</p></article></div>
+<article><h2>Хурууны үсэг ямар үүрэгтэй вэ?</h2><p>Монгол дохионы хэл өөрийн дүрэмтэй. Хурууны үсэг нь нэр, товчлол, үгийн бичлэгийг үсэг бүрээр нь харуулахад ашигладаг нэг арга юм. Энэ сайтаар та хурууны үсгээ давтана.</p><h2>Эхний үгээ бичих гурван алхам</h2><ol><li>Суралцах хэсгээс С, А, Й, Н үсгийн жишээг үзээрэй.</li><li>Хөрвүүлэгчийг нээгээд камераа асаана. Нэг гараа бүтнээр нь харуулна.</li><li>Үсэг бүрийг бичигдтэл хөдөлгөөнгүй бариад гараа түр буулгана. Ингээд САЙН гэж бичиж үзээрэй.</li></ol><button class="primary" data-page="write">Бичиж эхлэх →</button></article></section>
 <section id="workspace">
 <h1 id="title">Дохиогоор бичих</h1><p id="intro">Үсэг бүрийг бичигдтэл тогтвортой бариад гараа кадраас түр гаргаарай.</p>
-<main>
+<article id="missions" hidden><h2>Нөхцөлөө сонгоод үсэглэж үзээрэй</h2>
+<div id="choices" class="actions"></div><p id="context"></p><div id="trail"></div></article>
+<main id="layout">
 <article class="viewer"><div class="row"><span id="mode">Гарын байрлал</span><span id="state" role="status">Ачаалж байна…</span></div>
-<div class="stage"><video muted playsinline hidden></video><canvas width="800" height="480" aria-label="Гарын цэгэн дүрслэл"></canvas></div>
+<div class="stage"><video muted playsinline hidden></video><canvas id="live" width="800" height="480" aria-label="Гарын цэгэн дүрслэл"></canvas></div>
 <button class="primary" id="camera" disabled>Камер асаах</button></article>
+<article id="reference" class="viewer" hidden><div class="row"><b>Жишээ</b><b id="selected"></b></div>
+<div class="stage"><canvas id="example" width="800" height="480" aria-label="Сонгосон үсгийн гарын байрлал"></canvas></div>
+<div class="row"><button id="backLetter">← Өмнөх</button><button id="forwardLetter">Дараах →</button></div></article>
 <article class="panel">
 <div class="row"><div class="result"><b id="letter">–</b><div><small id="caption">Танигдсан үсэг</small><h2 id="score">—</h2></div></div>
 <button id="settings" aria-expanded="false">⚙ Тохиргоо</button></div>
@@ -32,7 +44,7 @@
 <div class="actions"><button id="space">Зай авах</button><button id="del">⌫ Устгах</button><button id="undo">Буцаах</button><button id="clear">Цэвэрлэх</button><button id="say">Унших</button></div>
 <small id="note" role="status"></small></div>
 <div id="practice" hidden><small>Энэ үсгийг үзүүлээрэй</small><div id="goal"></div><h2 id="feedback" role="status"></h2><p id="count"></p><button id="next">Алгасах →</button> <button id="hint">Жишээ харах</button></div>
-<div id="lesson" hidden><h2>Хурууны байрлалыг ажиглаарай</h2><p>Цэгүүд нь бугуй, хурууны үе болон үзүүрийг заана. Хоёр хэмжээст жишээнд хурууны гүн, хөдөлгөөн бүрэн харагдахгүй.</p><button id="try">Энэ үсгээр дасгал хийх →</button></div>
+<div id="lesson" hidden><b id="match" role="status"></b><h2>Гараа жишээтэй харьцуулаарай</h2><p>Цэгүүд нь бугуй, хурууны үе болон үзүүрийг заана. Хоёр хэмжээст жишээнд хурууны гүн, хөдөлгөөн бүрэн харагдахгүй.</p><button id="try">Энэ үсгээр дасгал хийх →</button></div>
 </article></main>
 <article id="alphabet"><h2 id="keytitle">Камергүй турших</h2><p id="help">Үсэг сонгоход камер унтарч, загвар жишээ дохиог танин бичвэрт нэмнэ.</p><div id="keys"></div></article>
 </section>
