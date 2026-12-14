@@ -1,0 +1,54 @@
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet()
+  if (!ss) throw Error('Sheets → Extensions → Apps Script хэсгээс нээнэ үү')
+  const p = PropertiesService.getScriptProperties()
+  if (!p.getProperty('TOKEN')) p.setProperty('TOKEN',Utilities.getUuid()+Utilities.getUuid())
+  p.setProperty('BOOK', ss.getId())
+  function tab(name,headers) {
+    const s=ss.getSheetByName(name)||ss.insertSheet(name)
+    if(!s.getLastRow()){
+      s.appendRow(headers)
+      s.setFrozenRows(1)
+      s.getRange(1,1,1,headers.length).setBackground('#38247a').setFontColor('white').setFontWeight('bold')
+      s.setColumnWidths(1,headers.length,165)
+    } else if(s.getRange('A1').getValue()!==headers[0]) throw Error(name+' нэртэй өөр хуудас байна')
+    return s
+  }
+  tab('Users',['Зөвшөөрсөн цаг (УБ)','Сесс','Нэр','IP хэсэг','Нээсэн цаг (УБ, төхөөрөмж)'])
+  const a=tab('Activity',['Хүлээн авсан (УБ)','Сесс','Үйлдэл','Үсэг','AI оноо','Зорилт','Зөв эсэх','Уншсан текст','Үйлдлийн цаг (УБ)'])
+  a.getRange('E2:E').setNumberFormat('0.0%')
+  if(a.getLastRow()===1)a.appendRow([stamp_(new Date()),'TEST','Туршилт'])
+  const d=tab('Dashboard',['Үзүүлэлт','Дүн'])
+  if(d.getLastRow()===1){
+    d.getRange('A2:B5').setValues([
+      ['Зөвшөөрсөн сесс','=COUNTA(Users!B2:B)'],
+      ['Камераар таньсан','=COUNTA(Activity!D2:D)'],
+      ['Уншиж дууссан','=COUNTIF(Activity!C2:C,"read")'],
+      ['Дасгалын зөв хувь','=IFERROR(AVERAGE(Activity!G2:G),"—")']])
+    d.getRange('B5').setNumberFormat('0.0%')
+  }
+}
+function stamp_(date){return Utilities.formatDate(date,'Asia/Ulaanbaatar','yyyy-MM-dd HH:mm:ss')}
+function safe_(s,n){return typeof s==='string'&&s.trim()?"'"+s.trim().slice(0,n):''}
+function doPost(e){
+  const reply=t=>ContentService.createTextOutput(t)
+  const p=PropertiesService.getScriptProperties()
+  const x=JSON.parse(e.postData.contents)
+  if(!x.token||x.token!==p.getProperty('TOKEN')||!/^[-a-f0-9]{36}$/.test(x.id)||!['visit','read','write','learn','quiz'].includes(x.kind))return reply('invalid')
+  const lock=LockService.getScriptLock()
+  if(!lock.tryLock(8000))return reply('busy')
+  try{
+    const ss=SpreadsheetApp.openById(p.getProperty('BOOK'))
+    const now=stamp_(new Date()), at=stamp_(new Date(x.at))
+    if(x.kind==='visit')ss.getSheetByName('Users').appendRow([now,x.id,safe_(x.alias,30),safe_(x.ip,32),at])
+    else{
+      const read=x.kind==='read', quiz=x.kind==='quiz'
+      if(!read&&!/^[А-ЯЁӨҮ]$/.test(x.letter))return reply('invalid')
+      ss.getSheetByName('Activity').appendRow([now,x.id,x.kind,read?'':x.letter,
+        !read&&Number.isFinite(x.score)&&x.score>=0&&x.score<=1?x.score:'',
+        quiz||x.kind==='learn'?safe_(x.goal,1):'',quiz?Number(x.goal===x.letter):'',read?safe_(x.text,100):'',at])
+    }
+    SpreadsheetApp.flush()
+    return reply('ok')
+  }finally{lock.releaseLock()}
+}
