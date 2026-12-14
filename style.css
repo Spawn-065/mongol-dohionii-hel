@@ -41,3 +41,4 @@ textarea{margin:10px 0 0;border-radius:12px;border:1px solid var(--line);padding
 .learn .viewer{padding:16px;gap:10px}
 #match{display:block;color:var(--accent);margin:0 0 8px}
 @media(max-width:760px){.cards{grid-template-columns:1fr}.learn .viewer{padding:8px;gap:6px;border-radius:12px}.learn .stage{aspect-ratio:1/1}.learn .viewer .row:first-child{min-height:68px;align-content:center}.learn .viewer button,#reference button{font-size:12px;padding:10px 4px;flex:1}.learn .row{gap:3px}.learn #state{font-size:12px}.learn .viewer .row:first-child{font-size:14px}#layout.learn{gap:6px}.learn #mode{display:none}#reference .row:last-child{flex-wrap:nowrap}}
+#voice{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#voice label{margin:0;font-size:14px}#voiceInfo{margin-top:6px}a{color:var(--accent)}#listen{margin:6px 0}

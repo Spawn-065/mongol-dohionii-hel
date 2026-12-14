@@ -1,3 +1,4 @@
+import {speak,stopVoice} from './speech.js'
 import {predict,Gate} from './model.js'
 import {suggest} from './words.js'
 const $=s=>document.querySelector(s),id=k=>$('#'+k),canvas=id('live'),ctx=canvas.getContext('2d'),video=$('video'),out=$('textarea'),bar=$('progress'),camera=id('camera')
@@ -20,11 +21,10 @@ id('space').onclick=()=>{if(out.value&&!/\s$/.test(out.value))edit(out.value+' '
 id('clear').onclick=()=>edit('')
 id('del').onclick=()=>edit(out.value.slice(0,-1))
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);note('Хууллаа.')}catch{out.select();note('Бичвэрийг сонголоо. Гараар хуулна уу.')}}
-$('#say').onclick=()=>{
- const synth=window.speechSynthesis,voice=synth?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith("mn"))
- if(!voice)return note('Энэ төхөөрөмжид монгол хэлний дуу хоолой олдсонгүй.')
- const u=new SpeechSynthesisUtterance(out.value);u.voice=voice;u.lang=voice.lang;synth.cancel();synth.speak(u)
-}
+id('say').onclick=()=>speak(out.value)
+id('listen').onclick=()=>speak(chosen)
+id('stopVoice').onclick=stopVoice
+window.addEventListener('pagehide',stopVoice)
 function draw(p,ctx=canvas.getContext('2d')){
  ctx.lineWidth=5;ctx.strokeStyle='#62efcb';ctx.fillStyle='white'
  for(let chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]]){
@@ -43,7 +43,7 @@ function stop(){
 }
 function sample(letter,type=false){
  if(!examples)return
- chosen=letter
+ stopVoice();chosen=letter
  const learn=page==='learn'
  const surface=learn?id('example'):canvas
  if(learn){
@@ -91,6 +91,7 @@ function target(letter){
  gate.clear();bar.value=0
 }
 function route(p,keep=false){
+ stopVoice();id("voice").hidden=!(p==="learn"||p==="write")
  if(!keep)resume=false
  stop();page=p
  const learn=p==='learn',quiz=p==='quiz',write=p==='write'
