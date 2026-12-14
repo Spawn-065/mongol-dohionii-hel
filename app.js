@@ -86,7 +86,53 @@ function show(l,c){
  id('score').textContent=c?'Оноо '+Math.round(100*c)+'%':'—'
  id('caption').textContent=l?'Танигдсан үсэг':'Хүлээж байна'
 }
+// Filter in image-height units. Never reuse a missing hand for recognition.
+class HandFilter {
+ reset(){this.last=null;this.preview=null;this.candidate='';this.sideVotes=0}
+ points(p,left,t){
+  if(!p){this.reset();return null}
+  const dt=t-this.t
+  this.t=t
+  if(!this.last||dt>180||dt<=0){
+   this.reset();this.left=left;this.last=p;this.prev=p;this.prev2=p;return p
+  }
+  if(left===this.left)this.sideVotes=0
+  else if(++this.sideVotes>=3){this.left=left;this.sideVotes=0}
+  const span=Math.max(.04,Math.hypot(p[0][0]-p[9][0],p[0][1]-p[9][1]))
+  const q=p.map((v,i)=>{
+   const median=v.map((x,j)=>{
+    const a=this.prev[i][j],b=this.prev2[i][j]
+    return Math.max(Math.min(a,b),Math.min(x,Math.max(a,b)))
+   })
+   const old=this.last[i]
+   const distance=Math.hypot(median[0]-old[0],median[1]-old[1],.5*(median[2]-old[2]))/span
+   const motion=Math.min(1,Math.max(0,(distance-.025)/.17))
+   const alpha=1-Math.exp(-dt/(105-100*motion))
+   return median.map((x,j)=>old[j]+alpha*(x-old[j]))
+  })
+  this.prev2=this.prev;this.prev=p;this.last=q
+  return q
+ }
+ display(hit,limit,t){
+  const label=hit?.supported&&hit.score>=limit?hit.label:''
+  if(!label){
+   this.candidate=''
+   if(!hit||t-this.validAt>110)this.preview=null
+  }else{
+   if(this.candidate!==label){this.candidate=label;this.since=t}
+   if(this.preview?.label===label){
+    this.preview.score+=.25*(hit.score-this.preview.score);this.validAt=t
+   }else if(t-this.since>=75){
+    this.preview={label,score:hit.score};this.validAt=t
+   }else if(t-this.validAt>110)this.preview=null
+  }
+  return this.preview
+ }
+}
+const stabilizer=new HandFilter()
+
 function stop(){
+ stabilizer.reset()
  if(page==='learn')id('match').textContent='Камераа асаагаад '+chosen+' үсгийг үзүүлээрэй.';epoch++;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
  camera.textContent='Камер асаах';id('mode').textContent='Камер';status('Унтарсан')
  canvas.width=800;canvas.height=480;show();bar.value=0;gate.reset();time=-1
@@ -198,12 +244,14 @@ function tick(){
  ctx.setTransform(-1,0,0,1,w,0);ctx.drawImage(video,0,0);ctx.resetTransform()
  const r=tracker.detectForVideo(canvas,now),hand=r.landmarks[0],limit=Number(id('limit').value)
  let hit=null
- if(hand){
- hit=predict(net,hand.map(a=>[a.x*w/h,a.y,a.z*w/h]),(r.handedness??r.handednesses)[0][0].categoryName==='Left',centers)
+ const points=stabilizer.points(hand?.map(a=>[a.x*w/h,a.y,a.z*w/h]),(r.handedness??r.handednesses)?.[0]?.[0]?.categoryName==='Left',now)
+ if(points){
+ hit=predict(net,points,stabilizer.left,centers)
  hit.label=names[hit.i].toUpperCase()
- if(id('lines').checked)draw(hand.map(a=>[a.x*w,a.y*h]))
+ if(id('lines').checked)draw(points.map(([x,y])=>[x*h,y*h]))
  }
- show(hit?.supported&&hit.score>=limit?hit.label:'',hit?.score)
+ const preview=stabilizer.display(hit,limit,now)
+ show(preview?.label,preview?.score)
  const result=gate.step(now,hit,Number(id('hold').value),limit,page!=='write'||id('strict').checked)
  bar.value=gate.progress
  if(page==='quiz'&&word&&pos===word.length)status('Дасгал дууслаа')
