@@ -26,7 +26,7 @@ id('listen').onclick=()=>speak(chosen)
 id('stopVoice').onclick=stopVoice
 window.addEventListener('pagehide',stopVoice)
 function draw(p,ctx=canvas.getContext('2d')){
- ctx.lineWidth=5;ctx.strokeStyle='#62efcb';ctx.fillStyle='white'
+ ctx.lineWidth=5;ctx.strokeStyle='#77ccff';ctx.fillStyle='white'
  for(let chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]]){
  ctx.beginPath();for(let i of chain)ctx.lineTo(...p[i]);ctx.stroke()}
  for(let [x,y] of p){ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill()}

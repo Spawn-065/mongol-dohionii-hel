@@ -42,3 +42,24 @@ textarea{margin:10px 0 0;border-radius:12px;border:1px solid var(--line);padding
 #match{display:block;color:var(--accent);margin:0 0 8px}
 @media(max-width:760px){.cards{grid-template-columns:1fr}.learn .viewer{padding:8px;gap:6px;border-radius:12px}.learn .stage{aspect-ratio:1/1}.learn .viewer .row:first-child{min-height:68px;align-content:center}.learn .viewer button,#reference button{font-size:12px;padding:10px 4px;flex:1}.learn .row{gap:3px}.learn #state{font-size:12px}.learn .viewer .row:first-child{font-size:14px}#layout.learn{gap:6px}.learn #mode{display:none}#reference .row:last-child{flex-wrap:nowrap}}
 #voice{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#voice label{margin:0;font-size:14px}#voiceInfo{margin-top:6px}a{color:var(--accent)}#listen{margin:6px 0}
+
+body.dark{--bg:#080822;--card:#121234;--ink:#faf9ff;--soft:#c2c5e9;--line:#44417c;--accent:#d1a7ff;--pill:#36235e;background:radial-gradient(ellipse at 10% 40%,#37166c70,transparent 55%),radial-gradient(ellipse at 95% 70%,#153ca763,transparent 50%),#06061c fixed;min-height:100vh;accent-color:#a574ff}
+.dark header{background:#090921df}
+.dark strong svg{filter:drop-shadow(0 0 9px #944bff88)}
+.dark article{background:linear-gradient(130deg,#1b1846ed,#0d1031ed);box-shadow:inset 0 1px #c0aaff25,0 14px 36px #03031c59}
+.dark .stage{background:radial-gradient(#8277dc55 1px,transparent 1px) 0 0/20px 20px,radial-gradient(#24235a,#080821)}
+.dark button,.dark select{border-color:#413d73}
+.dark nav button{border-color:transparent}
+.dark button:hover,.dark button.on,.dark #theme{border-color:#a368f8;box-shadow:inset 0 0 14px #8539ff47}
+.dark #theme,.dark .primary{border-radius:30px}
+.dark .primary,.dark .primary:hover{color:white;background:linear-gradient(115deg,#9031ec,#5522dd 65%,#394ad9);border:1px solid #cc96ff;box-shadow:0 0 24px #8d26ff72,inset 0 2px 7px #ffffff40}
+.dark #state{color:#99dbff}
+.dark progress{accent-color:#a673ff}
+.dark #reference button{background:#332763}
+.dark #trail .done,.dark #selected{background:#bc9aff;color:#150939}
+.dark .feature{background:radial-gradient(ellipse at 85% 100%,#403daa88,transparent 62%),linear-gradient(120deg,#17113f,#080824);position:relative;overflow:hidden;isolation:isolate}
+.dark .feature p{color:#dddafa}
+.dark .feature:before{content:"";position:absolute;inset:0;z-index:-1;background:url(knot.svg) right center/contain no-repeat}
+@media(min-width:950px){.dark .feature{padding-right:40%}}
+@media(max-width:949px){.dark .feature:before{opacity:.16}}
+.dark :focus-visible{outline:2px solid #9acfff;outline-offset:2px}
